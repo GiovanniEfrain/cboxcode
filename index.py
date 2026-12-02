@@ -2,42 +2,25 @@
 
 import asyncio
 from encodings.punycode import T
-import io
-import requests
 
-import matplotlib as mpl
 import numpy as np
 import pandas as pd  
+
+import RequestInfo as rq
 
 import Files as fl
 
 import Chart as ch
 import Map as ma 
 
-async def from_Openpyxl(url: str, sheet_name: str) -> pd.DataFrame: 
-    try:
-        response = requests.get(url, timeout=30)
-        response.raise_for_status()  # Raise an error for bad responses (4xx and 5xx)
-        text = io.BytesIO(response.content)  # Use response.content to get the raw bytes #text = io.BytesIO(response.arrayBuffer()).to_py()
-        mpl.style.use('ggplot') # optional: for ggplot-like style
-        print("Matplot version", mpl.__version__)
-        df = pd.read_excel(text, engine='openpyxl', sheet_name=sheet_name, skiprows=range(20), skipfooter=2)
-        print("Success! xlsx Loaded", df.shape[0], "rows,", df.shape[1], "columns")
-        return df
-    except Exception as e:
-        print("Error: Excel file reading failed -> ", e)
-
 async def main():
 
     try:
 
-        UrlMap = 'https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/IBMDeveloperSkillsNetwork-DV0101EN-SkillsNetwork/Data%20Files/world_countries.json'
-
         URL = 'https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/IBMDeveloperSkillsNetwork-DV0101EN-SkillsNetwork/Data%20Files/Canada.xlsx'
         # piplite.install(['openpyxl===3.0.9']) #  (formerly **xlrd**), a module that *pandas* requires to read Excel files.
-        df_can = await from_Openpyxl(URL, sheet_name='Canada by Citizenship') 
-        # geo = await MapInfo(UrlMap)
-
+        df_can = await rq.from_Openpyxl(URL, sheet_name='Canada by Citizenship') 
+        
         # Basic information about the dataset
         df_can.head()
         df_can.tail()
@@ -46,8 +29,7 @@ async def main():
         await basicDF(df_can)
 
         fl.files()
-
-        # ask_choice(df_can, geo)
+        ask_choice(df_can)
         #Window()
     
     except Exception as e:
@@ -84,35 +66,12 @@ async def basicDF(df: pd.DataFrame) -> None:
         df['Total'] = df.select_dtypes(include=np.number).sum(axis=1) # type: ignore
         #print(' *** DFshape:', df.shape)
         #print(' *** DFcolumns:', df.columns)
-        dataSchema(df)
+        #dataSchema(df)
         await asyncio.sleep(2)
     except Exception as e:
-        print("Error in basicDF:", e)
+        print("Error in basicDF:", e)   
 
-def dataSchema(df: pd.DataFrame): 
-    # Split, records ... 
-    try:
-        schema = { df.col: str(dtype) for df.col, dtype in df.dtypes.items() }
-        schema_df = pd.DataFrame(list(schema.items()), columns=['column', 'dtype'])
-        s = df.to_json('split.json',orient='index', indent=2)
-        #schema_df.to_csv('fileDF.json', sep='\t', index=False)
-        #with open('fileDF.json', 'w') as f:
-        #    json.dump(schema, f, indent=2)
-    except Exception as e: 
-        print("Error file: ", e)
-
-async def MapInfo(URL: str) -> map:
-    try: 
-        resp = requests.get(URL, timeout=30)
-        data = io.BytesIO((await resp.arrayBuffer()).to_py())
-        #data = io.BytesIO(response.content)  # Use response.content to get the raw bytes #text = io.BytesIO(response.arrayBuffer()).to_py()
-
-        world_geo = json.load(data)
-        return world_geo
-    except Exception as e:
-        print(" WOLRD GEO - ")    
-
-def opcChart(df, opc: int, geo: any):    
+def opcChart(df, opc: int):    
     
     country = "Japan"    
     countries = ['Japan', 'Jordan'] 
@@ -134,12 +93,12 @@ def opcChart(df, opc: int, geo: any):
             # Identificar Correlacion entre dos varaibles 
         case 7: ch.PiePlot(df)
         case 8: ch.Waffle(df, countries)
-        case 77: ma.Map(df, geo)
+        case 77: ma.Map(df)
             #  ----------------------------------------------------------------------   
         case _: ch.PiePlot(df) # TOP - 
             # Stadistical based on numeric/porcent segments 
 
-def ask_choice(df, geo):
+def ask_choice(df):
     try:
         def ask_again(arg) -> bool:
             r = int(input(arg))
@@ -151,7 +110,7 @@ def ask_choice(df, geo):
         while True:
             print("\n 1.-Line 2.-Area 3.-Bar 4.-Histogram 5.-Box 6.-Scatter 7.-Pie 8.-Waffle")
             opc = int(input('Enter the OPC grahp: '), 0)
-            opcChart(df, opc, geo)
+            opcChart(df, opc)
             if not ask_again("Again ? 1 = YES 0 = NO  "):
                 print("Existing loop")
                 break    

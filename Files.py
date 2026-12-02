@@ -3,6 +3,7 @@ import json
 import csv
 
 import numpy as np
+import pandas as pd
 
 def files():
     codeFile.writeFile()
@@ -33,8 +34,8 @@ class codeFile:
         ['add -a', '0', '0', '0']
     ] 
 
-    dtf1 = [[ 10, 12, 11 ],[ 11, 08, 11 ]]   
-    dtf2 = [ [10, 11] [11, 10], [11, 11] ]
+    dtf1 = [[ 10, 12, 11 ],[ 11, 18, 11 ]]   
+    dtf2 = [ [10, 11], [11, 10], [11, 11] ]
 
     def __init__(self):
         self.writeJson
@@ -42,8 +43,8 @@ class codeFile:
 
     def dtfr0(dtf1, dtf2):
         try: 
-            result = np.dot(dtf1, dtf2)
-            codeFile.writeTableFile(result)
+            #result = np.dot(dtf1, dtf2)
+            #codeFile.writeTableFile(result)
             print("Data frame results in a file")
         except Exception as e:
             print("")
@@ -98,3 +99,14 @@ class codeFile:
         except FileExistsError as e:
             print("error")                
 
+def dataSchema(df: pd.DataFrame): 
+    # Split, records ... 
+    try:
+        schema = { df.col: str(dtype) for df.col, dtype in df.dtypes.items() }
+        schema_df = pd.DataFrame(list(schema.items()), columns=['column', 'dtype'])
+        s = df.to_json('split.json',orient='index', indent=2)
+        #schema_df.to_csv('fileDF.json', sep='\t', index=False)
+        #with open('fileDF.json', 'w') as f:
+        #    json.dump(schema, f, indent=2)
+    except Exception as e: 
+        print("Error file: ", e)

@@ -4,6 +4,8 @@ Visualización de datos python
 * Modificacion de Archivos
 * Graficos (plot), primera version  
 
+* Mapeado con colores 
+
 Modificaciones ( Posibles errores ):
 
 -> Folium
@@ -11,9 +13,11 @@ Modificaciones ( Posibles errores ):
 
 Anexo: 
 
-1-. Menu principal. 
-2-. Mensajes. 
+1. Menu principal. 
+2. Mensajes.
+3. (VENV) -- (Interpreter enviroment) -- Validar que librerias se usan dentro del contexto  
 
 APIs
-Librerias
+Librerias # pip freeze > requirements.txt
 Archivos ( DataFrame, Creacion de objetivos )
+Venv -> Instalación de paquetes y activación: -> Force Policy, Install in management inside enviroment pandas and folium
